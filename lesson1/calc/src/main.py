@@ -1,5 +1,5 @@
 from dataclasses import field
-
+import math
 import flet as ft
 
 
@@ -25,6 +25,10 @@ class ExtraActionButton(CalcButton):
     bgcolor: ft.Colors = ft.Colors.BLUE_GREY_100
     color: ft.Colors = ft.Colors.BLACK
 
+@ft.control
+class ScientificButton(CalcButton):
+    bgcolor: ft.Colors.WHITE_10
+    color: ft.Colors.WHITE
 
 @ft.control
 class CalculatorApp(ft.Container):
@@ -36,7 +40,8 @@ class CalculatorApp(ft.Container):
         self.padding = 20
         self.result = ft.Text(value="0", color=ft.Colors.WHITE, size=20)
 
-        self.content = ft.Column(
+        self.basic_panel = ft.Column(
+            expand=4,
             controls=[
                 ft.Row(
                     controls=[self.result],
@@ -85,6 +90,66 @@ class CalculatorApp(ft.Container):
                 ),
             ]
         )
+
+        self.is_scientific = False
+
+        self.sci_panel = ft.Column(
+            visible=False,
+            expand=2,
+            controls=[
+                ft.Row(
+                    controls=[
+                        ScientificButton(content="sin", on_click=self.button_clicked),
+                        ScientificButton(content="cos", on_click=self.button_clicked),
+                    ]
+                ),
+                ft.Row(
+                    controls=[
+                        ScientificButton(content="tan", on_click=self.button_clicked),
+                        ScientificButton(content="log", on_click=self.button_clicked),
+                    ]
+                ),
+                ft.Row(
+                    controls=[
+                        ScientificButton(content="ln", on_click=self.button_clicked),
+                        ScientificButton(content="√", on_click=self.button_clicked),
+                    ]
+                ),
+                ft.Row(
+                    controls=[
+                        ScientificButton(content="x²", on_click=self.button_clicked),
+                        ScientificButton(content="x^y", on_click=self.button_clicked),
+                    ]
+                ),
+            ],
+        )
+
+        self.mode_button = ft.TextButton(
+            content="科学計算: OFF",
+            style=ft.ButtonStyle(color=ft.Colors.ORANGE),
+            on_click=self.toggle_mode,
+        )
+
+        self.content = ft.Column(
+            controls=[
+                ft.Row(
+                    controls=[self.mode_button, self.result],
+                    alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
+                ),
+                ft.Row(
+                    controls=[self.sci_panel, self.basic_panel],
+                ),
+            ]
+        )
+
+    def toggle_mode(self, e):
+        self.is_scientific = not self.is_scientific
+        self.sci_panel.visible = self.is_scientific
+        self.width = 520 if self.is_scientific else 350
+        self.mode_button.content = (
+            "科学計算: ON" if self.is_scientific else "科学計算: OFF"
+        )
+        self.update() 
 
     def button_clicked(self, e):
         data = e.control.content
