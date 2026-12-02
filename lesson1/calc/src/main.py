@@ -165,7 +165,7 @@ class CalculatorApp(ft.Container):
             else:
                 self.result.value = self.result.value + data
 
-        elif data in ("+", "-", "*", "/"):
+        elif data in ("+", "-", "*", "/","x^y"):
             self.result.value = self.calculate(
                 self.operand1, float(self.result.value), self.operator
             )
@@ -254,6 +254,12 @@ class CalculatorApp(ft.Container):
                 return "Error"
             else:
                 return self.format_number(operand1 / operand2)
+
+        elif operator == "x^y":
+            try:
+                return self.format_number(operand1 ** operand2)
+            except Exception:
+                return "Error"
 
     def reset(self):
         self.operator = "+"
