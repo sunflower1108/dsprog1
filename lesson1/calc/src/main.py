@@ -199,8 +199,10 @@ class CalculatorApp(ft.Container):
             self.result.value = self.calculate_trig(float(self.result.value), data)
             self.new_operand = True
 
-        self.update()
-
+        elif data in ("log", "ln", "√", "x²"):
+            self.result.value = self.calculate_unary(float(self.result.value), data)
+            self.new_operand = True
+        
         self.update()
 
     def calculate_trig(self, val, func):
@@ -212,6 +214,23 @@ class CalculatorApp(ft.Container):
             if val % 180 == 90:
                 return "Error"
             res = math.tan(math.radians(val))
+        return self.format_number(round(res, 10))
+
+    def calculate_unary(self, val, func):
+        if func == "log":
+            if val <= 0:
+                return "Error"
+            res = math.log10(val)
+        elif func == "ln":
+            if val <= 0:
+                return "Error"
+            res = math.log(val)
+        elif func == "√":
+            if val < 0:
+                return "Error"
+            res = math.sqrt(val)
+        elif func == "x²":
+            res = val ** 2
         return self.format_number(round(res, 10))
     
     def format_number(self, num):
