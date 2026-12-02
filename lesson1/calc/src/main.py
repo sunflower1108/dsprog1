@@ -195,8 +195,25 @@ class CalculatorApp(ft.Container):
                     self.format_number(abs(float(self.result.value)))
                 )
 
+        elif data in ("sin", "cos", "tan"):
+            self.result.value = self.calculate_trig(float(self.result.value), data)
+            self.new_operand = True
+
         self.update()
 
+        self.update()
+
+    def calculate_trig(self, val, func):
+        if func == "sin":
+            res = math.sin(math.radians(val))
+        elif func == "cos":
+            res = math.cos(math.radians(val))
+        elif func == "tan":
+            if val % 180 == 90:
+                return "Error"
+            res = math.tan(math.radians(val))
+        return self.format_number(round(res, 10))
+    
     def format_number(self, num):
         if num % 1 == 0:
             return int(num)
