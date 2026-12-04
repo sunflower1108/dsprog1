@@ -1,5 +1,5 @@
 from dataclasses import field
-
+import math
 import flet as ft
 
 
@@ -25,6 +25,10 @@ class ExtraActionButton(CalcButton):
     bgcolor: ft.Colors = ft.Colors.BLUE_GREY_100
     color: ft.Colors = ft.Colors.BLACK
 
+@ft.control
+class ScientificButton(CalcButton):
+    bgcolor: ft.Colors.WHITE_10
+    color: ft.Colors.WHITE
 
 @ft.control
 class CalculatorApp(ft.Container):
@@ -36,7 +40,8 @@ class CalculatorApp(ft.Container):
         self.padding = 20
         self.result = ft.Text(value="0", color=ft.Colors.WHITE, size=20)
 
-        self.content = ft.Column(
+        self.basic_panel = ft.Column(
+            expand=4,
             controls=[
                 ft.Row(
                     controls=[self.result],
@@ -86,6 +91,66 @@ class CalculatorApp(ft.Container):
             ]
         )
 
+        self.is_scientific = False
+
+        self.sci_panel = ft.Column(
+            visible=False,
+            expand=2,
+            controls=[
+                ft.Row(
+                    controls=[
+                        ScientificButton(content="sin", on_click=self.button_clicked),
+                        ScientificButton(content="cos", on_click=self.button_clicked),
+                    ]
+                ),
+                ft.Row(
+                    controls=[
+                        ScientificButton(content="tan", on_click=self.button_clicked),
+                        ScientificButton(content="log", on_click=self.button_clicked),
+                    ]
+                ),
+                ft.Row(
+                    controls=[
+                        ScientificButton(content="ln", on_click=self.button_clicked),
+                        ScientificButton(content="√", on_click=self.button_clicked),
+                    ]
+                ),
+                ft.Row(
+                    controls=[
+                        ScientificButton(content="x²", on_click=self.button_clicked),
+                        ScientificButton(content="x^y", on_click=self.button_clicked),
+                    ]
+                ),
+            ],
+        )
+
+        self.mode_button = ft.TextButton(
+            content="科学計算: OFF",
+            style=ft.ButtonStyle(color=ft.Colors.ORANGE),
+            on_click=self.toggle_mode,
+        )
+
+        self.content = ft.Column(
+            controls=[
+                ft.Row(
+                    controls=[self.mode_button, self.result],
+                    alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
+                ),
+                ft.Row(
+                    controls=[self.sci_panel, self.basic_panel],
+                ),
+            ]
+        )
+
+    def toggle_mode(self, e):
+        self.is_scientific = not self.is_scientific
+        self.sci_panel.visible = self.is_scientific
+        self.width = 520 if self.is_scientific else 350
+        self.mode_button.content = (
+            "科学計算: ON" if self.is_scientific else "科学計算: OFF"
+        )
+        self.update() 
+
     def button_clicked(self, e):
         data = e.control.content
         print(f"Button clicked with data = {data}")
@@ -100,7 +165,7 @@ class CalculatorApp(ft.Container):
             else:
                 self.result.value = self.result.value + data
 
-        elif data in ("+", "-", "*", "/"):
+        elif data in ("+", "-", "*", "/","x^y"):
             self.result.value = self.calculate(
                 self.operand1, float(self.result.value), self.operator
             )
@@ -130,8 +195,44 @@ class CalculatorApp(ft.Container):
                     self.format_number(abs(float(self.result.value)))
                 )
 
+        elif data in ("sin", "cos", "tan"):
+            self.result.value = self.calculate_trig(float(self.result.value), data)
+            self.new_operand = True
+
+        elif data in ("log", "ln", "√", "x²"):
+            self.result.value = self.calculate_unary(float(self.result.value), data)
+            self.new_operand = True
+        
         self.update()
 
+    def calculate_trig(self, val, func):
+        if func == "sin":
+            res = math.sin(math.radians(val))
+        elif func == "cos":
+            res = math.cos(math.radians(val))
+        elif func == "tan":
+            if val % 180 == 90:
+                return "Error"
+            res = math.tan(math.radians(val))
+        return self.format_number(round(res, 10))
+
+    def calculate_unary(self, val, func):
+        if func == "log":
+            if val <= 0:
+                return "Error"
+            res = math.log10(val)
+        elif func == "ln":
+            if val <= 0:
+                return "Error"
+            res = math.log(val)
+        elif func == "√":
+            if val < 0:
+                return "Error"
+            res = math.sqrt(val)
+        elif func == "x²":
+            res = val ** 2
+        return self.format_number(round(res, 10))
+    
     def format_number(self, num):
         if num % 1 == 0:
             return int(num)
@@ -153,6 +254,12 @@ class CalculatorApp(ft.Container):
                 return "Error"
             else:
                 return self.format_number(operand1 / operand2)
+
+        elif operator == "x^y":
+            try:
+                return self.format_number(operand1 ** operand2)
+            except Exception:
+                return "Error"
 
     def reset(self):
         self.operator = "+"
