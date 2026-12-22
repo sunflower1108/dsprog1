@@ -77,6 +77,9 @@ def get_weather_info(code: str):
     return text, icon_src
 
 
+# -----------------------------------------
+# 1. ふわっと可愛い天気カード
+# -----------------------------------------
 @ft.control
 class WeatherCard(ft.Container):
     date_str: str = ""
@@ -87,84 +90,164 @@ class WeatherCard(ft.Container):
 
     def init(self):
         self.col = {"xs": 6, "sm": 4, "md": 3}
-        self.bgcolor = ft.Colors.WHITE
-        self.border_radius = 12
+        self.bgcolor = "#FFFFFF"
+        self.border_radius = 24  # コロンと丸く
+        self.border = ft.Border.all(2, "#FFD1DF")  # パステルピンクの枠線
         self.padding = 20
+        self.shadow = ft.BoxShadow(
+            spread_radius=1,
+            blur_radius=12,
+            color="#1A884466",  # ほんのりピンクがかった柔らかい影
+            offset=ft.Offset(0, 4),
+        )
         self.content = ft.Column(
             horizontal_alignment=ft.CrossAxisAlignment.CENTER,
             spacing=10,
             controls=[
-                ft.Text(self.date_str, weight=ft.FontWeight.BOLD, size=14, color=ft.Colors.BLACK),
+                # 日付バッジ
+                ft.Container(
+                    bgcolor="#FFF0F5",
+                    border_radius=12,
+                    padding=ft.Padding.symmetric(horizontal=12, vertical=4),
+                    content=ft.Text(
+                        self.date_str,
+                        weight=ft.FontWeight.BOLD,
+                        size=13,
+                        color="#7D5A68",
+                    ),
+                ),
                 ft.Image(
                     src=self.icon_src,
-                    width=70,
-                    height=55,
+                    width=75,
+                    height=60,
                     fit=ft.BoxFit.CONTAIN,
                 ),
-                ft.Text(self.weather_text, size=14, color=ft.Colors.BLACK),
+                ft.Text(
+                    self.weather_text,
+                    size=15,
+                    weight=ft.FontWeight.W_600,
+                    color="#5E434E",
+                ),
+                # カプセル風の可愛い気温表示
                 ft.Row(
                     alignment=ft.MainAxisAlignment.CENTER,
-                    spacing=8,
+                    spacing=6,
                     controls=[
-                        ft.Text(f"{self.min_temp}°C", color=ft.Colors.BLUE, size=13),
-                        ft.Text("/", color=ft.Colors.GREY, size=13),
-                        ft.Text(f"{self.max_temp}°C", color=ft.Colors.RED, size=13),
+                        ft.Container(
+                            bgcolor="#E3F2FD",
+                            border_radius=10,
+                            padding=ft.Padding.symmetric(horizontal=8, vertical=3),
+                            content=ft.Text(
+                                f"{self.min_temp}°C",
+                                color="#4A90E2",
+                                size=12,
+                                weight=ft.FontWeight.BOLD,
+                            ),
+                        ),
+                        ft.Text("/", color="#D1B3C4", size=12),
+                        ft.Container(
+                            bgcolor="#FFEBEE",
+                            border_radius=10,
+                            padding=ft.Padding.symmetric(horizontal=8, vertical=3),
+                            content=ft.Text(
+                                f"{self.max_temp}°C",
+                                color="#E56B8C",
+                                size=12,
+                                weight=ft.FontWeight.BOLD,
+                            ),
+                        ),
                     ],
                 ),
             ],
         )
 
 
+# -----------------------------------------
+# 2. 左メニューの都道府県アイテム
+# -----------------------------------------
 @ft.control
 class AreaListTile(ft.ListTile):
     area_name: str = ""
     area_code: str = ""
 
     def init(self):
-        self.title = ft.Text(self.area_name, color=ft.Colors.WHITE, size=14)
-        self.subtitle = ft.Text(self.area_code, color=ft.Colors.WHITE_70, size=11)
+        self.title = ft.Text(self.area_name, color="#6D4C5D", size=14, weight=ft.FontWeight.W_500)
+        self.subtitle = ft.Text(self.area_code, color="#A68293", size=11)
+        self.leading = ft.Icon(ft.Icons.FAVORITE_BORDER, color="#FF9EBB", size=16)
         self.data = self.area_code
 
 
+# -----------------------------------------
+# 3. 左メニューの地方アコーディオン
+# -----------------------------------------
 @ft.control
 class RegionExpansionTile(ft.ExpansionTile):
     region_code: str = ""
 
     def init(self):
-        self.subtitle = ft.Text(self.region_code, color=ft.Colors.WHITE_70, size=11)
-        self.icon_color = ft.Colors.WHITE
-        self.collapsed_icon_color = ft.Colors.WHITE_70
+        self.subtitle = ft.Text(self.region_code, color="#A68293", size=11)
+        self.icon_color = "#E56B8C"
+        self.collapsed_icon_color = "#B58E9F"
 
 
+# -----------------------------------------
+# 4. 天気予報アプリ本体
+# -----------------------------------------
 @ft.control
 class WeatherApp(ft.Container):
     def init(self):
         self.expand = True
 
-        self.header_title = ft.Text("天気予報", color=ft.Colors.WHITE, size=22, weight=ft.FontWeight.BOLD)
+        self.header_title = ft.Text(
+            "おてんき予報",
+            color=ft.Colors.WHITE,
+            size=22,
+            weight=ft.FontWeight.BOLD,
+        )
 
+        # パステルピンクの可愛いヘッダー
         self.header = ft.Container(
-            bgcolor="#281e8c",
-            padding=ft.Padding.symmetric(horizontal=20, vertical=15),
+            bgcolor="#FF9EBB",
+            padding=ft.Padding.symmetric(horizontal=24, vertical=16),
             content=ft.Row(
                 alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
                 controls=[
                     ft.Row(
-                        spacing=15,
+                        spacing=12,
                         controls=[
-                            ft.Icon(ft.Icons.WB_SUNNY, color=ft.Colors.WHITE, size=26),
+                            ft.Icon(ft.Icons.WB_SUNNY_ROUNDED, color="#FFF8D6", size=28),
                             self.header_title,
                         ],
                     ),
-                    ft.Icon(ft.Icons.MORE_VERT, color=ft.Colors.WHITE),
+                    ft.Icon(ft.Icons.AUTO_AWESOME, color="#FFF8D6", size=24),
                 ],
             ),
         )
 
+        # 起動時は可愛いウェルカムメッセージだけ表示
         self.weather_grid = ft.ResponsiveRow(
-            spacing=15,
-            run_spacing=15,
-            controls=[],
+            spacing=18,
+            run_spacing=18,
+            controls=[
+                ft.Container(
+                    col={"xs": 12},
+                    padding=40,
+                    alignment=ft.Alignment.CENTER,
+                    content=ft.Column(
+                        horizontal_alignment=ft.CrossAxisAlignment.CENTER,
+                        spacing=12,
+                        controls=[
+                            ft.Icon(ft.Icons.CLOUD_ROUNDED, color="#FFB6C1", size=64),
+                            ft.Text(
+                                "左のメニューから地域を選んでね",
+                                color="#8C6275",
+                                size=18,
+                                weight=ft.FontWeight.BOLD,
+                            ),
+                        ],
+                    ),
+                )
+            ],
         )
 
         self.sidebar_list = ft.ListView(
@@ -177,11 +260,14 @@ class WeatherApp(ft.Container):
             spacing=0,
             vertical_alignment=ft.CrossAxisAlignment.START,
             controls=[
+                # 左側：ミルキーピンクのサイドバー
                 ft.Container(
-                    width=240,
-                    bgcolor="#546e7a",
+                    width=250,
+                    bgcolor="#FFE4EC",
+                    border=ft.Border.only(right=ft.BorderSide(2, "#FFD1DF")),
                     content=self.sidebar_list,
                 ),
+                # 右側：天気カード表示エリア
                 ft.Container(
                     expand=True,
                     padding=30,
@@ -207,7 +293,7 @@ class WeatherApp(ft.Container):
             response = requests.get(url)
             if response.status_code != 200:
                 cards.append(
-                    ft.Text("この地域の週間予報データは提供されていません。", color=ft.Colors.WHITE, size=16)
+                    ft.Text("この地域の週間予報データは提供されていません", color="#8C6275", size=16)
                 )
                 return cards
 
@@ -225,8 +311,8 @@ class WeatherApp(ft.Container):
                 code = weather_codes[i]
                 w_text, icon_src = get_weather_info(code)
 
-                t_min = temps_min[i] if i < len(temps_min) and temps_min[i] != "" else ""
-                t_max = temps_max[i] if i < len(temps_max) and temps_max[i] != "" else ""
+                t_min = temps_min[i] if i < len(temps_min) and temps_min[i] != "" else "-"
+                t_max = temps_max[i] if i < len(temps_max) and temps_max[i] != "" else "-"
 
                 cards.append(
                     WeatherCard(
@@ -240,17 +326,17 @@ class WeatherApp(ft.Container):
         except Exception as e:
             print(f"データ取得エラー ({area_code}): {e}")
             cards.append(
-                ft.Text("この地域の週間予報データは取得できませんでした。", color=ft.Colors.WHITE, size=16)
+                ft.Text("この地域の週間予報データは取得できませんでした", color="#8C6275", size=16)
             )
         return cards
 
     def create_sidebar_from_api(self):
         items = [
             ft.ListTile(
-                title=ft.Text("地域を選択", color=ft.Colors.WHITE_70, size=14),
-                trailing=ft.Icon(ft.Icons.ARROW_DROP_DOWN, color=ft.Colors.WHITE_70),
+                title=ft.Text("地域を選択", color="#8C6275", size=14, weight=ft.FontWeight.BOLD),
+                leading=ft.Icon(ft.Icons.LOCATION_ON_ROUNDED, color="#E56B8C", size=20),
             ),
-            ft.Divider(height=1, color=ft.Colors.WHITE_24),
+            ft.Divider(height=1, color="#FFD1DF"),
         ]
 
         res = requests.get(AREA_URL).json()
@@ -271,7 +357,12 @@ class WeatherApp(ft.Container):
 
             items.append(
                 RegionExpansionTile(
-                    title=ft.Text(center_info["name"], color=ft.Colors.WHITE, size=15),
+                    title=ft.Text(
+                        center_info["name"],
+                        color="#6D4C5D",
+                        size=15,
+                        weight=ft.FontWeight.BOLD,
+                    ),
                     region_code=center_code,
                     controls=child_tiles,
                 )
@@ -282,15 +373,15 @@ class WeatherApp(ft.Container):
     def area_clicked(self, e):
         area_code = e.control.data
         area_name = e.control.area_name
-        self.header_title.value = f"天気予報（{area_name}）"
+        self.header_title.value = f"おてんき予報（{area_name}）"
         self.weather_grid.controls = self.fetch_weather_cards(area_code)
         self.update()
 
 
 def main(page: ft.Page):
-    page.title = "天気予報アプリ"
+    page.title = "おてんき予報アプリ"
     page.padding = 0
-    page.bgcolor = "#9eb0b8"
+    page.bgcolor = "#FFF0F5"  # ベビーピンクの背景
 
     app = WeatherApp()
     page.add(app)
